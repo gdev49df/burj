@@ -164,7 +164,7 @@ var camera=new THREE.PerspectiveCamera(50,1,0.05,120);
   scene.environment=pm.fromScene(env,0.03).texture;pm.dispose();
 })();
 scene.add(new THREE.HemisphereLight(0xffd9b0,0x1c120b,0.16));
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshBasicMaterial({color:0x565637}));ground.rotation.x=-Math.PI/2;ground.position.set(-0.7,-0.07,0.3);scene.add(ground);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshBasicMaterial({color:new THREE.Color(0x605f3c).convertSRGBToLinear(),toneMapped:false}));ground.rotation.x=-Math.PI/2;ground.position.set(-0.7,-0.07,0.3);scene.add(ground);
 var sun=new THREE.DirectionalLight(0xffc680,0.28);sun.position.set(-3,9,-8);scene.add(sun);
 /* evening mood: dim ambient, warm pools of light from lamps, pendants, wall washes */
 var lampSpec=[[-2.2,2.6,-0.2,1.0,8],[0.2,2.6,2.4,0.8,8],[-4.0,2.5,2.2,0.8,8],[1.88,2.0,-1.03,2.4,6],[-4.7,1.75,-2.3,2.2,6],[-1.5,1.15,-3.0,1.6,5],[-5.0,1.5,0.3,0.9,6],[3.2,2.3,0.5,1.0,6],[3.6,1.2,-0.5,0.8,5],[-3.9,1.6,3.3,0.9,5]];
