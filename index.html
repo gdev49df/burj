@@ -26,8 +26,7 @@ body{
 }
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#gl.drag{cursor:grabbing}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:6px;text-align:center;background:var(--bg);transition:opacity .7s ease}
 #loading.done{opacity:0;pointer-events:none}
 #loading b{font:600 20px var(--display);letter-spacing:.08em;text-transform:uppercase}
@@ -47,13 +46,15 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:150px;z-index
 .hs.here{opacity:0;pointer-events:none}
 @keyframes ping{0%{transform:scale(.8);opacity:.5}100%{transform:scale(1.5);opacity:0}}
 
-.info{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));padding:16px 18px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
+.info{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));padding:16px 18px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
 .count{margin:0 0 6px;font:600 11px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--mustard)}
 .info h2{margin:0 0 6px;font:600 20px/1.2 var(--display);letter-spacing:.04em}
 .info p:last-child{margin:0;color:var(--muted)}
 
-.dock{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
-.arrow{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;font:500 22px/1 var(--body)}
+.dock{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
+.dlabel{font:500 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#e8e4dc;text-shadow:0 1px 6px rgba(0,0,0,.7);min-height:1em}
+.dbtns{display:flex;gap:10px}
+.arrow{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,16,19,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:400 20px/1 var(--body);padding:0;display:grid;place-items:center;transition:border-color .2s,color .2s}
 .arrow:hover{border-color:var(--mustard);color:var(--mustard)}
 .chips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px}
 .chips::-webkit-scrollbar{display:none}
@@ -67,7 +68,7 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:150px;z-index
   .top p{display:none}
   .top h1{font-size:17px}
   .tour{padding:9px 12px}
-  .info{padding:12px 14px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .info{padding:12px 14px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.hs::after{animation:none}*{transition:none!important}}
 .credit{position:fixed;z-index:5;right:16px;top:20px;font:500 12px var(--body,sans-serif);letter-spacing:.06em;color:#e8e4dc;opacity:.8;text-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -78,7 +79,7 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:150px;z-index
 
 <header class="top">
   <h1>Гостиная Mid-Century</h1>
-  <p>Выберите точку внизу или нажмите на кружок в комнате: камера плавно перелетит туда. Мышью можно вращать, колесо приближает.</p>
+  <p>Листайте стрелками внизу или нажмите на кружок в комнате: камера плавно перелетит туда.</p>
 </header>
 
 <div id="hotspots"></div>
@@ -90,10 +91,13 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:150px;z-index
 </section>
 
 <nav class="dock" aria-label="Точки обзора">
-  <button type="button" class="arrow" id="prev" aria-label="Предыдущая точка">‹</button>
-  <div class="chips" id="chips"></div>
-  <button type="button" class="arrow" id="next" aria-label="Следующая точка">›</button>
-  <button type="button" class="tour" id="play" aria-pressed="false">Автотур</button>
+  <div class="dlabel" id="dlabel" aria-live="polite"></div>
+  <div class="dbtns">
+    <button type="button" class="arrow" id="prev" aria-label="Предыдущая точка">‹</button>
+    <button type="button" class="arrow" id="next" aria-label="Следующая точка">›</button>
+  </div>
+  <div id="chips" hidden></div>
+  <button type="button" id="play" hidden></button>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -143,7 +147,7 @@ catch(err){loadmsg.textContent='Браузер не поддерживает Web
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=0.98;
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0e1013);
 var camera=new THREE.PerspectiveCamera(50,1,0.05,120);
@@ -161,17 +165,18 @@ var camera=new THREE.PerspectiveCamera(50,1,0.05,120);
   var pm=new THREE.PMREMGenerator(renderer);
   scene.environment=pm.fromScene(env,0.03).texture;pm.dispose();
 })();
-scene.add(new THREE.HemisphereLight(0xdfe6ff,0x5a4636,0.55));
-var sun=new THREE.DirectionalLight(0xfff0d6,1.1);sun.position.set(-3,9,-8);scene.add(sun);
-[[-2.2,2.7,-0.2],[2.4,2.6,-1.0],[0.2,2.7,2.4],[-4.0,2.6,2.2]].forEach(function(p){
-  var l=new THREE.PointLight(0xffd9a8,0.9,9,1.6);l.position.set(p[0],p[1],p[2]);scene.add(l);
+scene.add(new THREE.HemisphereLight(0xffe9cf,0x4a3526,0.42));
+var sun=new THREE.DirectionalLight(0xffd9a0,0.75);sun.position.set(-3,9,-8);scene.add(sun);
+/* cozy warm pools of light: ceiling, floor lamp, pendants over the island, table lamp on the console */
+[[-2.2,2.7,-0.2,0.8],[0.2,2.7,2.4,0.7],[-4.0,2.6,2.2,0.7],[1.88,2.1,-1.03,1.6],[-4.7,1.7,-2.3,1.5],[-1.5,1.1,-3.0,0.9],[-5.0,1.6,0.3,0.8],[3.2,2.3,0.5,0.9]].forEach(function(p){
+  var l=new THREE.PointLight(0xffb870,p[3],7,1.7);l.position.set(p[0],p[1],p[2]);scene.add(l);
 });
 
 var controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=0.08;
 controls.minDistance=0.4;controls.maxDistance=24;
 controls.maxPolarAngle=Math.PI*0.97;
-controls.rotateSpeed=0.7;controls.zoomSpeed=0.8;
+controls.enableRotate=false;controls.enableZoom=false;controls.enablePan=false;
 
 /* ---------- viewpoints UI ---------- */
 var cur=0,tw=null,touring=false,tourTimer=0;
@@ -184,7 +189,7 @@ var anchors=VIEWS.map(function(v){return new THREE.Vector3(v.target[0],Math.max(
 
 function setUI(){
   var v=VIEWS[cur];
-  elCount.textContent=(cur+1)+' из '+VIEWS.length;elVt.textContent=v.name;elVd.textContent=v.text;
+  $('#dlabel').textContent=v.name;elCount.textContent=(cur+1)+' из '+VIEWS.length;elVt.textContent=v.name;elVd.textContent=v.text;
   chips.forEach(function(c,i){c.classList.toggle('on',i===cur);c.setAttribute('aria-pressed',i===cur)});
   dots.forEach(function(d,i){d.classList.toggle('here',i===cur)});
   var on=chips[cur];if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'});
