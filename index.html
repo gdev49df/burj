@@ -98,7 +98,7 @@ h1{margin:0;font:600 26px/1.1 var(--display);letter-spacing:-.01em}
 .tip span{color:var(--muted);font-size:13px}
 .tip em{margin-top:4px;font:500 11px var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--free)}
 .tip em.none{color:var(--muted)}
-@media (min-width:761px){.topbar{right:calc(max(16px,env(safe-area-inset-right,0px)) + 400px)}}
+.topbar{right:calc(max(16px,env(safe-area-inset-right,0px)) + 400px)}
 .card{display:grid;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
 .chead{display:flex;align-items:center;gap:14px}
 .big{font:600 52px/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums;min-width:2ch}
@@ -123,17 +123,6 @@ h1{margin:0;font:600 26px/1.1 var(--display);letter-spacing:-.01em}
 .note{margin:0;color:var(--muted);font-size:12px}
 .note a{color:var(--gold)}
 
-@media (max-width:760px){
-  .panel{top:auto;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;height:46vh;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-  .pin{padding:16px 14px 14px;gap:16px}
-  h1{font-size:22px}
-  .rail{top:calc(104px + env(safe-area-inset-top,0px));transform:none;height:26vh;width:44px}
-  .brand{display:none}
-  .pills button{padding:7px 12px}
-  .tip{display:none}
-  .band small{display:none}
-  .band{padding-left:10px}
-}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -533,7 +522,7 @@ function resize(){
   renderer.setSize(W,H,false);
   aspect=W/H;camera.aspect=aspect;
   var r=panel.getBoundingClientRect();offX=0;offY=0;
-  if(W<=760)offY=(H-r.top)/2;else offX=(W-r.left)/2;
+  offX=(W-r.left)/2;
   camera.setViewOffset(W,H,offX,offY,W,H);
 }
 window.addEventListener('resize',resize);
