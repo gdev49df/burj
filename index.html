@@ -115,8 +115,6 @@ var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
 /* ---------- viewpoints ---------- */
 /* pos / target are in metres; the room is about 10.5 x 8 x 3 m */
 var VIEWS=[
-  {id:'overview',name:'Вся комната',pos:[10.5,8.2,11.5],target:[-0.7,1.0,0.3],fov:42,
-   text:'Общий вид сверху: слева гостиная, справа кухня, вдоль задней стены окна со шторами.'},
   {id:'living',name:'Гостиная',pos:[-3.6,1.5,2.2],target:[-1.2,0.55,-0.3],fov:58,
    text:'Мягкий диван с разноцветными подушками, за ним кухня-студия. Низкая посадка и тёплое дерево типичны для середины XX века.'},
   {id:'media',name:'Деревянная стена',pos:[-0.8,1.4,0.5],target:[-5.7,1.1,0.3],fov:55,
@@ -147,7 +145,7 @@ catch(err){loadmsg.textContent='Браузер не поддерживает Web
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=0.98;
+renderer.toneMappingExposure=0.9;
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0e1013);
 var camera=new THREE.PerspectiveCamera(50,1,0.05,120);
@@ -165,11 +163,13 @@ var camera=new THREE.PerspectiveCamera(50,1,0.05,120);
   var pm=new THREE.PMREMGenerator(renderer);
   scene.environment=pm.fromScene(env,0.03).texture;pm.dispose();
 })();
-scene.add(new THREE.HemisphereLight(0xffe9cf,0x4a3526,0.42));
-var sun=new THREE.DirectionalLight(0xffd9a0,0.75);sun.position.set(-3,9,-8);scene.add(sun);
-/* cozy warm pools of light: ceiling, floor lamp, pendants over the island, table lamp on the console */
-[[-2.2,2.7,-0.2,0.8],[0.2,2.7,2.4,0.7],[-4.0,2.6,2.2,0.7],[1.88,2.1,-1.03,1.6],[-4.7,1.7,-2.3,1.5],[-1.5,1.1,-3.0,0.9],[-5.0,1.6,0.3,0.8],[3.2,2.3,0.5,0.9]].forEach(function(p){
-  var l=new THREE.PointLight(0xffb870,p[3],7,1.7);l.position.set(p[0],p[1],p[2]);scene.add(l);
+scene.add(new THREE.HemisphereLight(0xffd9b0,0x1c120b,0.16));
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(16,14),new THREE.MeshStandardMaterial({color:0x140e0a,roughness:1,metalness:0}));ground.rotation.x=-Math.PI/2;ground.position.set(-0.7,-0.07,0.3);scene.add(ground);
+var sun=new THREE.DirectionalLight(0xffc680,0.28);sun.position.set(-3,9,-8);scene.add(sun);
+/* evening mood: dim ambient, warm pools of light from lamps, pendants, wall washes */
+var lampSpec=[[-2.2,2.6,-0.2,1.0,8],[0.2,2.6,2.4,0.8,8],[-4.0,2.5,2.2,0.8,8],[1.88,2.0,-1.03,2.4,6],[-4.7,1.75,-2.3,2.2,6],[-1.5,1.15,-3.0,1.6,5],[-5.0,1.5,0.3,0.9,6],[3.2,2.3,0.5,1.0,6],[3.6,1.2,-0.5,0.8,5],[-3.9,1.6,3.3,0.9,5]];
+lampSpec.forEach(function(p,i){
+  var l=new THREE.PointLight(i%3===0?0xffa24d:0xffb870,p[3],p[4],1.8);l.position.set(p[0],p[1],p[2]);scene.add(l);
 });
 
 var controls=new THREE.OrbitControls(camera,canvas);
@@ -223,8 +223,6 @@ elHot.addEventListener('click',function(e){var b=e.target.closest('.hs');if(b){s
 $('#prev').addEventListener('click',function(){stopTour();goTo(cur-1)});
 $('#next').addEventListener('click',function(){stopTour();goTo(cur+1)});
 btnPlay.addEventListener('click',function(){touring?stopTour():startTour()});
-canvas.addEventListener('pointerdown',function(){stopTour();canvas.classList.add('drag');if(tw){tw=null;controls.enabled=true;controls.update()}});
-window.addEventListener('pointerup',function(){canvas.classList.remove('drag')});
 window.addEventListener('keydown',function(e){
   if(e.key==='ArrowRight'){stopTour();goTo(cur+1)}
   else if(e.key==='ArrowLeft'){stopTour();goTo(cur-1)}
@@ -282,8 +280,8 @@ function onModel(g){
     mats.forEach(function(m){
       if(m.name==='glass'){m.depthWrite=false;m.opacity=Math.min(m.opacity,0.35)}
       if(m.transparent)m.depthWrite=false;
-      if(m.name==='glow_warm'||m.name==='yellow_glass'){m.emissiveIntensity=2.2}
-      if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      if(m.name==='glow_warm'||m.name==='yellow_glass'){m.emissiveIntensity=3.2}
+      m.envMapIntensity=0.3;if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     });
   });
   scene.add(g.scene);
